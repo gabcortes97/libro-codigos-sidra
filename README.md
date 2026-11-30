@@ -1,5 +1,16 @@
 # Libro de Códigos – SIDRA
 
-Versión publicada del libro de códigos de SIDRA. Abrir `docs/index.html` o ver la página en GitHub Pages.
+Libro de códigos de SIDRA, publicado con GitHub Pages desde la carpeta `docs/`.
 
-La fuente (`codebook.qmd`) se mantiene en el repositorio `sidra`, en `reportes/libro-codigos-sidra/`.
+- Fuente: `index.qmd`
+- Sitio generado: `docs/index.html`
+
+## Actualizar
+
+Editar `index.qmd` y ejecutar en la raíz del repositorio:
+
+```bash
+quarto render
+```
+
+Luego hacer commit y push de `index.qmd` y `docs/`.

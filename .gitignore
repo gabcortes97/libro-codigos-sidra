@@ -1,0 +1,6 @@
+.quarto/
+*_files/
+!docs/*_files/
+
+/.quarto/
+**/*.quarto_ipynb
