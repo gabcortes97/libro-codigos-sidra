@@ -8,7 +8,7 @@ format:
 
 ## Cómputo general
 
-Todo registro sigue el mismo recorrido, cualquiera sea su sección. Las secciones de Docencia, Investigación y Publicaciones tienen además un árbol que deriva el ítem; en las demás, el ítem se elige en el campo `item`.
+Todo registro sigue el mismo recorrido, cualquiera sea su sección. Las secciones de Docencia, Investigación, Compromiso de Postulación y Publicaciones tienen además un árbol que deriva el ítem; en las demás, el ítem se elige en el campo `item`.
 
 ```{mermaid}
 flowchart TD
@@ -247,8 +247,7 @@ Verde: semestral (× 0,5). Azul: permanente (× 1). Naranjo: puntual (h totales 
 |                     |                                          | 1.  Sí                                                                                   |
 +---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
 | `estado`            | Estado del proyecto                      | 1.  Adjudicado                                                                           |
-|                     |                                          | 2.  Postulado                                                                            |
-|                     |                                          | 3.  En transferencia                                                                     |
+|                     |                                          | 2.  En transferencia                                                                     |
 +---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
 | `fecha_inicio`      | Fecha de Inicio del Proyecto             | MM-YYYY                                                                                  |
 +---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
@@ -256,6 +255,66 @@ Verde: semestral (× 0,5). Azul: permanente (× 1). Naranjo: puntual (h totales 
 +---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
 | `horas`             | Horas dedicadas al proyecto              | Limitar a la franja del item según carrera                                               |
 +---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+
+#### Concursos por Fuente
+
++----------------------+-----------------------------------------------------------------------------+
+| Fuente               | Concurso                                                                    |
++======================+=============================================================================+
+| ANID                 | Fondecyt Regular                                                            |
+|                      |                                                                             |
+|                      | Fondecyt Iniciación                                                         |
+|                      |                                                                             |
+|                      | Fondecyt Postdoctorado                                                      |
+|                      |                                                                             |
+|                      | FONIS                                                                       |
+|                      |                                                                             |
+|                      | Núcleo Milenio                                                              |
+|                      |                                                                             |
+|                      | FONDEF IDeA I+D                                                             |
+|                      |                                                                             |
+|                      | Fomento a la Vinculación Internacional                                      |
+|                      |                                                                             |
+|                      | Instituto MIlenio                                                           |
+|                      |                                                                             |
+|                      | Anillos de Investigación                                                    |
+|                      |                                                                             |
+|                      | Otros ANID                                                                  |
++----------------------+-----------------------------------------------------------------------------+
+| Universidad de Chile | Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria (RNIT)      |
+|                      |                                                                             |
+|                      | Fondo ICAI Desafíos País                                                    |
+|                      |                                                                             |
+|                      | Desafíos Públicos                                                           |
+|                      |                                                                             |
+|                      | Dispositivos para el Quehacer Interdisciplinario y Transdisciplinario (DIT) |
+|                      |                                                                             |
+|                      | U-Apoya                                                                     |
+|                      |                                                                             |
+|                      | U-Inicia                                                                    |
++----------------------+-----------------------------------------------------------------------------+
+| FACSO                | Núcleo o Programa reconocido por la Facultad                                |
+|                      |                                                                             |
+|                      | FPCI                                                                        |
+|                      |                                                                             |
+|                      | FIP                                                                         |
++----------------------+-----------------------------------------------------------------------------+
+
+#### Proyectos Asociativos
+
+Estos concursos activan el campo FOAS. Pueden seleccionar roles como Director, Director Alterno, Investigador/a Principal e Investigador/a Asociado
+
+- Anillos de Investigación
+
+- Núcleo Milenio
+
+- Fondo ICAI Desafíos País
+
+- Centros de Investigación y Desarrollo de Interés Nacional
+
+- Instituto Milenio
+
+- Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria
 
 ### Árbol de ítems
 
@@ -267,15 +326,9 @@ flowchart LR
     F0 -- "6 Sin financiamiento" --> I05["I05 · Línea propia<br/>2–6 h"]
     F0 -- "1 a 5" --> B{estado}
 
-    B -- "2 Postulado" --> P{fuente}
-    P -- "2 U. de Chile, 3 FACSO" --> I09["I09 · Postulación interna<br/>4–12 h tot."]
-    P -- "1 ANID, 4, 5" --> R0{"tipo_investigador<br/>1 IR o 3 Director"}
-    R0 -- Sí --> I08["I08 · Postulación externa<br/>10–20 h tot."]
-    R0 -- No --> X["Sin ítem<br/>revisar"]
-
-    B -- "3 En transferencia" --> T{"Externo, IR o Director,<br/>hasta 2 años del término"}
+    B -- "2 En transferencia" --> T{"Externo, IR o Director,<br/>hasta 2 años del término"}
     T -- Sí --> I16["I16 · Transferencia<br/>2–6 h"]
-    T -- No --> X
+    T -- No --> X["Sin ítem<br/>revisar"]
 
     B -- "1 Adjudicado" --> G{fuente}
     G -- "2 U. de Chile, 3 FACSO" --> RI{tipo_investigador}
@@ -288,14 +341,100 @@ flowchart LR
     RE -- "7 Patrocinante" --> I17["I17 · Patrocinio postdoc<br/>1–2 h"]
 
     classDef perm fill:#c9e0f0,stroke:#2f6497,color:#0f2a45
-    classDef punt fill:#fbe7c6,stroke:#a86b12,color:#3d2706
     classDef cero fill:#e6e6f2,stroke:#5a5a8a,color:#262640
     class I01,I02,I03,I04,I05,I06,I07,I16,I17 perm
+    class X cero
+```
+
+Azul: permanente (× 1). Lila: combinación sin ítem, se revisa a mano. Las postulaciones a fondos se registran en Compromiso de Postulación.
+
+## Compromiso de Postulación
+
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| CÓDIGO              | CAMPO                                    | TIPO DE VALORES                                                                          |
++=====================+==========================================+==========================================================================================+
+| `titulo`            | Título tentativo del proyecto            | string                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `fuente`            | Fuente de Financimiento                  | 1.  ANID                                                                                 |
+|                     |                                          | 2.  Universidad de Chile                                                                 |
+|                     |                                          | 3.  FACSO                                                                                |
+|                     |                                          | 4.  Otra nacional                                                                        |
+|                     |                                          | 5.  Otra internacional                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `institucion`       | Otras institucioens (Si `fuente == 4|5)` | stringco                                                                                 |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `concurso`          | Concurso (nombre estandarizado)          | Núcleo o Programa reconocido por la Facultad                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Regular                                                                         |
+|                     |                                          |                                                                                          |
+|                     |                                          | FPCI (FACSO)                                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Iniciación                                                                      |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Postdoctorado                                                                   |
+|                     |                                          |                                                                                          |
+|                     |                                          | FONIS                                                                                    |
+|                     |                                          |                                                                                          |
+|                     |                                          | Núcleo Milenio                                                                           |
+|                     |                                          |                                                                                          |
+|                     |                                          | FIP (FACSO)                                                                              |
+|                     |                                          |                                                                                          |
+|                     |                                          | Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria (RNIT, U. de Chile)      |
+|                     |                                          |                                                                                          |
+|                     |                                          | FONDEF IDeA I+D                                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondo ICAI Desafíos País (U. de Chile)                                                   |
+|                     |                                          |                                                                                          |
+|                     |                                          | Desafíos Públicos (U. de Chile)                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | U-Inicia                                                                                 |
+|                     |                                          |                                                                                          |
+|                     |                                          | Dispositivos para el Quehacer Interdisciplinario y Transdisciplinario (DIT, U. de Chile) |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fomento a la Vinculación Internacional (ANID)                                            |
+|                     |                                          |                                                                                          |
+|                     |                                          | Instituto Milenio                                                                        |
+|                     |                                          |                                                                                          |
+|                     |                                          | Anillos de Investigación (ANID)                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | U-Apoya                                                                                  |
+|                     |                                          |                                                                                          |
+|                     |                                          | Otro (especificar)                                                                       |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `tipo_investigador` | Rol del Investigador/a                   | 1.  Investigador responsable                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | 2.  Coinvestigador                                                                       |
+|                     |                                          |                                                                                          |
+|                     |                                          | 3.  Director                                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | 4.  Director Alterno                                                                     |
+|                     |                                          |                                                                                          |
+|                     |                                          | 5.  Investigador Principal                                                               |
+|                     |                                          |                                                                                          |
+|                     |                                          | 6.  Investigador Asociado                                                                |
+|                     |                                          |                                                                                          |
+|                     |                                          | 7.  Patrocinante                                                                         |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `horas`             | Horas dedicadas a la postulación         | Limitar a la franja del ítem (h totales)                                                 |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+
+### Árbol de ítems
+
+```{mermaid}
+flowchart LR
+    A([Compromiso de postulación]) --> F{fuente}
+    F -- "2 U. de Chile, 3 FACSO" --> I09["I09 · Postulación interna<br/>4–12 h tot."]
+    F -- "1 ANID, 4, 5" --> R{"tipo_investigador<br/>1 IR o 3 Director"}
+    R -- Sí --> I08["I08 · Postulación externa<br/>10–20 h tot."]
+    R -- No --> X["Sin ítem<br/>revisar"]
+
+    classDef punt fill:#fbe7c6,stroke:#a86b12,color:#3d2706
+    classDef cero fill:#e6e6f2,stroke:#5a5a8a,color:#262640
     class I08,I09 punt
     class X cero
 ```
 
-Azul: permanente (× 1). Naranjo: puntual (h totales ÷ 48). Lila: combinación sin ítem, se revisa a mano.
+Naranjo: puntual (h totales ÷ 48). Lila: combinación sin ítem, se revisa a mano.
 
 ## Publicaciones
 
