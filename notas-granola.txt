@@ -1,0 +1,60 @@
+# Revisión de formulario de actividades académicas y de investigación
+
+Tue, 01 Dec 26
+
+#### Revisión de Formulario: Docencia
+
+- **Curso asignatura:** lógica de horas según cantidad de estudiantes funciona; tope de horas no aumenta el “aukai” aunque se supere el umbral
+- Cursos colegiados: error en presentación actual
+  - Propuesta: agregar checkbox “¿eres coordinador?” que sume 1 hora extra si corresponde
+- Seminarios de título/publicación: cálculo debe ser por seminario, no por estudiante
+  - Menos de 3 estudiantes: 1 hora; 3 o más: 4,5 horas
+- Profesor guía: campo “nombre del programa” se mantiene; campo “nombre del curso” se elimina o deja no obligatorio
+  - Para posgrado: agregar campo separado “nombre del estudiante”
+  - Para pregrado: solo “nombre del programa/carrera” (no se sabe el estudiante a inicio de año)
+- Supervisión de práctica clínica: debe incluir nivel (pregrado, magíster, doctorado)
+  - Si hay supervisiones en distintos programas, se registran por separado con “añadir docencia”
+- Tutoría/mentoría formalizada: se elimina del formulario (ya cubierta por ITEP, supervisiones y curso de orientación)
+- ITEP: tope de 4 horas semanales por semestre; error corregido en cálculo acumulado
+- Distinción clave a reflejar en todas las secciones: actividades permanentes vs. semestrales vs. puntuales
+
+#### Revisión de Formulario: Investigación
+
+- Fuente de financiamiento determina qué campos se despliegan:
+  - ANID, U. de Chile, Facso: muestran listado de concursos específicos
+  - Otro nacional / Otro internacional: campo abierto para institución y nombre del concurso
+  - Sin financiamiento / fondos propios: sin concurso, pero sí fechas y horas
+- Estado del proyecto: eliminar opción “postulado”; mantener “adjudicado” y, solo para ANID, “en transferencia”
+  - Transferencia aplica únicamente a proyectos ANID (hasta 2 años después de terminado)
+- Rol de investigador: “iniciación” solo tiene investigador responsable, sin co-investigador; hay que cerrar ese campo condicionalmente
+- Horas dedicadas: rango 2 a 6 horas semanales; error detectado en FPC (concurso interno, no externo), hay que corregir rangos según tipo de concurso
+- Postdoc: campo “patrocinante” se mantiene; rol específico debe revisarse con Gabriel en los códigos
+- Compromiso de publicación: renombrar sección como “Compromiso de publicación”
+  - Incluir hasta estado “aceptado” (no solo publicado); DOI puede existir antes de publicación en web
+  - Lo ya publicado es materia de evaluación, no de compromiso
+
+#### Revisión de Formulario: Extensión y Creación Artística
+
+- Extensión: código de actividad Siembra se mantiene como campo no obligatorio
+  - Potencial integración vía API de Siembra: consultar con Abraham
+  - Todos los ítems Siembra ya están cargados en el formulario
+- Creación artística: horas de dedicación deben ser semanales en todos los ítems (algunos estaban mal configurados)
+  - Proyecto de creación, obra/producto, conservación de patrimonio: revisar rangos de horas
+  - Ítem “creación artística” puede incluir también transferencia (ej. exposición de fotos como parte de un Fondecyt)
+- Programas inter/transdisciplinarios: agregar checkbox en “creación de nuevos programas” para marcar si es inter o transdisciplinario
+- Participación editorial: editor invitado e integrante de comité editorial confirmados como ítems; revisar rangos de horas según indexación de revista
+
+#### Pendientes y Próximos Pasos
+
+- **Corregir lógica de cursos colegiados** (Gabriel)
+  - Agregar checkbox de coordinador que sume 1 hora; eliminar el ítem separado de coordinador.
+- **Corregir cálculo de seminarios: por seminario, no por estudiante** (Gabriel)
+  - Menos de 3 estudiantes suma 1 hora; 3 o más suma 4,5 horas.
+- **Ajustar campos de investigación según fuente de financiamiento** (Gabriel)
+  - Eliminar "postulado", restringir "transferencia" solo a ANID, cerrar co-investigador en proyectos de iniciación, corregir rangos de horas en FPC.
+- **Consultar a Abraham sobre API de Siembra para extensión**
+  - Evaluar si es posible precargar datos desde Siembra vía API.
+- **Continuar revisión de sección Gestión**
+  - Quedó pendiente; retomar en la próxima sesión.
+
+---

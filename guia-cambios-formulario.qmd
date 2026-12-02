@@ -1,0 +1,184 @@
+---
+title: "Guía de cambios al formulario SIDRA"
+subtitle: "Revisión del 1 de diciembre de 2026: Docencia, Investigación, Extensión y Creación Artística"
+date: 2026-12-01
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+---
+
+<!-- ## Cómo usar esta guía {.unnumbered}
+
+Cada cambio indica la sección y el campo del formulario que toca, usando los códigos del [Libro de Códigos](index.qmd). Para cada uno se describe la situación actual, el cambio pedido y cómo verificarlo. Los puntos que la reunión no cerró aparecen como **Por definir**: no se implementan hasta resolverlos.
+
+Al terminar cada cambio, actualiza también la tabla o el árbol correspondiente en `index.qmd`, para que el libro de códigos siga describiendo el formulario real.
+
+**Regla general para todas las secciones.** El formulario debe dejar clara la diferencia entre actividades permanentes (h/sem × 1), semestrales (h/sem × 0,5) y puntuales (h totales ÷ 48). En cada ítem, la etiqueta del campo `horas` debe decir la unidad que se pide ("horas semanales" o "horas totales").
+
+**No cambiar los códigos numéricos existentes.** Si se elimina una opción, se oculta en el formulario, pero su número no se reutiliza para otra cosa.
+
+## Resumen de tareas {.unnumbered}
+
+| # | Sección | Cambio | Tipo |
+|---|---|---|---|
+| 1.1 | Docencia | Cursos colegiados: checkbox de coordinador que suma 1 h | Lógica y campo |
+| 1.2 | Docencia | Seminarios: cálculo por seminario, no por estudiante | Lógica |
+| 1.3 | Docencia | Profesor guía: campos de programa y estudiante | Campos |
+| 1.4 | Docencia | Supervisión de práctica: pedir nivel | Campos |
+| 1.5 | Docencia | Eliminar tutoría o mentoría (D16) | Campos |
+| 1.6 | Docencia | ITEP: tope de 4 h semanales por semestre | Verificación |
+| 1.7 | Docencia | Cursos asignatura: lógica correcta | Verificación |
+| 2.1 | Investigación | Campos según fuente de financiamiento | Campos |
+| 2.2 | Investigación | Estado: sin "postulado"; transferencia solo ANID | Campos y lógica |
+| 2.3 | Investigación | Iniciación: solo investigador responsable | Campos |
+| 2.4 | Investigación | Rangos de horas; corregir FPCI | Lógica |
+| 2.5 | Investigación | Postdoctorado: rol del patrocinante | Por definir |
+| 2.6 | Publicaciones | Renombrar a "Compromiso de publicación" y limitar estados | Campos y texto |
+| 3.1 | Extensión | Código Siembra no obligatorio | Campos |
+| 3.2 | Creación Artística | Horas semanales en todos los ítems | Lógica |
+| 3.3 | Docencia | Checkbox inter/transdisciplinario en creación de programas | Campo |
+| 3.4 | Otras act. de investigación | Rangos de horas editoriales según indexación | Lógica | -->
+
+## Docencia
+
+### Cursos colegiados: coordinador como checkbox
+
+**Situación actual.** La coordinación se registra eligiendo `participacion_docente = 3` (Coordinador curso colegiado), lo que genera el ítem D25 con una franja de 0,5–1 h. Esa forma de presentarlo produce errores.
+
+**Cambio.**
+
+1. Quitar la opción `3 = Coordinador curso colegiado` de `participacion_docente`. Quedan `1 = Responsable` y `2 = Colaborador`.
+2. Agregar el campo `coordinador` ("¿Eres coordinador/a del curso?"), visible solo si `colegiado == 1`. Valores: `0 = No`, `1 = Sí`.
+3. Si `coordinador == 1`, sumar **1 h** fija (ítem D25) al D03 del mismo registro. Ya no hay franja que elegir.
+4. Quitar `participacion_docente == 3` de la condición del campo `horas`.
+
+**Verificar.** Un curso colegiado con coordinador da las horas del D03 más 1 h. Sin coordinador, solo el D03. Un curso no colegiado no muestra el checkbox.
+
+### Seminarios de título o publicación: cálculo por seminario
+
+**Situación actual.** Con 3 o más estudiantes se asigna D07 (4,5 h). Con menos de 3, el registro se trata como guía de cada tesista (D10–D12, por estudiante).
+
+**Cambio.** Las horas se calculan **por seminario**, no por estudiante:
+
+| `cantidad_alumnos` | Horas del seminario |
+|---|---|
+| Menos de 3 | 1 h |
+| 3 o más | 4,5 h |
+
+**Verificar.** Un seminario con 2 estudiantes da 1 h; con 5 estudiantes da 4,5 h, no 5 × algo.
+
+### Profesor guía de memoria o tesis
+
+Aplica a `tipo_actividad == 3`.
+
+**Cambio.**
+
+- El campo "Nombre del programa" se mantiene y es obligatorio.
+- El campo "Nombre del curso" se elimina para este tipo de actividad (o queda opcional).
+- Si `nivel_area_academica == 2 | 3` (posgrado): agregar el campo `nombre_estudiante` (string, obligatorio).
+- Si `nivel_area_academica == 1` (pregrado): solo "Nombre del programa o carrera". No se pide el estudiante, porque a inicio de año todavía no se sabe quién es.
+
+**Verificar.** En pregrado no aparece el campo de estudiante; en magíster y doctorado aparece y es obligatorio.
+
+### Supervisión de práctica profesional o clínica
+
+Aplica a `tipo_actividad == 4` (D09).
+
+**Cambio.** Mostrar y exigir `nivel_area_academica` (Pregrado, Magíster, Doctorado). Si el académico supervisa en varios programas, registra cada uno por separado con "Añadir docencia". No hace falta un campo para varios programas.
+
+### Tutoría o mentoría formalizada: eliminar
+
+**Cambio.** Ocultar la opción `5 = Tutoría o mentoría estudiantil (D16)` de `tipo_actividad`. Esa actividad ya queda cubierta por ITEP, las supervisiones y el curso de orientación. El código 5 no se reutiliza.
+
+### Renombrar Curso o Asignatura
+
+Incluir **o Núcleo I+D"**
+
+## Investigación
+
+### Campos según fuente de financiamiento
+
+El valor de `fuente` decide qué campos aparecen:
+
+| `fuente` | `concurso` | `institucion` | Fechas y `horas` |
+|---|---|---|---|
+| 1 ANID, 2 U. de Chile, 3 FACSO | Lista filtrada con los concursos de esa fuente (tabla "Concursos por Fuente" del libro de códigos) | Oculto | Sí |
+| 4 Otra nacional, 5 Otra internacional | Texto libre | Texto libre, obligatorio | Sí |
+| 6 Sin financiamiento o fondos propios | Oculto | Oculto | Sí |
+
+**Verificar.** Al cambiar `fuente`, la lista de concursos se actualiza y no quedan valores de otra fuente guardados.
+
+### Estado del proyecto
+
+**Cambio.**
+
+- Eliminar la opción "Postulado" del formulario. Las postulaciones van en Compromiso de Postulación.
+- Mantener `1 = Adjudicado`.
+- Mostrar `2 = En transferencia` **solo si `fuente == 1` (ANID)**. Se permite hasta 2 años después de `fecha_termino`.
+
+En el árbol de ítems, la rama de I16 (Transferencia) hoy acepta cualquier fuente externa (1, 4, 5): restringirla a ANID.
+
+**Verificar.** Un proyecto con fuente distinta de ANID no muestra "En transferencia". Un proyecto ANID terminado hace más de 2 años no puede marcarse en transferencia.
+
+### Fondecyt Iniciación: solo investigador responsable
+
+**Cambio.** Si `concurso == Fondecyt Iniciación`, `tipo_investigador` solo ofrece `1 = Investigador responsable`. Se cierra la opción de coinvestigador y las demás.
+
+### Rangos de horas y error en FPCI
+
+**Cambio.**
+
+- Las horas se piden en horas semanales y se limitan a la franja del ítem que resulte del árbol.
+- **FPCI es un concurso interno (FACSO), no externo.** Hoy está tomando la franja de un ítem externo. Debe derivar a I04 (IR interno, 2–6 h) o I07 (coinvestigador interno, 1–4 h).
+- Revisar que cada concurso de la tabla "Concursos por Fuente" quede en la rama interna o externa correcta.
+
+**Verificar.** Un FPCI con rol de investigador responsable acepta entre 2 y 6 h, no más.
+
+<!-- ### Postdoctorado: rol del patrocinante
+
+El rol "Patrocinante" se mantiene (deriva a I17, 1–2 h).
+
+::: {.callout-warning title="Por definir"}
+Revisar en los códigos qué rol específico corresponde en Fondecyt Postdoctorado y si `tipo_investigador` debe limitarse a Patrocinante en ese concurso (responsable: Gabriel).
+::: -->
+
+### Publicaciones pasa a "Compromiso de publicación"
+
+**Cambio.**
+
+- Renombrar la sección "Publicaciones" como **"Compromiso de publicación"**.
+- `estado_pub` llega hasta `2 = Aceptado`. Ocultar `3 = Publicado`: lo ya publicado es materia de evaluación, no de compromiso.
+- `clave_pub` (DOI) queda disponible y opcional desde el estado Aceptado, porque el DOI puede existir antes de que la publicación salga en la web.
+
+**Verificar.** No se puede guardar una publicación con estado Publicado. Un artículo aceptado se guarda con DOI o sin él.
+
+## Extensión y Creación Artística
+
+### Extensión: código Siembra
+
+**Cambio.** `id_actividad` (código de la actividad en Siembra) se mantiene, pero **no es obligatorio**. Todos los ítems de Siembra ya están cargados en el formulario; no se agregan ítems.
+
+<!-- ::: {.callout-note title="Pendiente externo"}
+Consultar con Abraham si existe una API de Siembra para precargar los datos de la actividad a partir de `id_actividad`. Hasta tener respuesta, el campo es de ingreso manual.
+::: -->
+
+### Creación Artística: horas semanales
+
+**Cambio.** En C01 (proyecto de creación), C02 (obra o producto) y C03 (conservación de patrimonio), `horas` se pide en **horas semanales**. Algunos ítems estaban configurados en horas totales: corregir la unidad y revisar sus franjas.
+
+Agregar un texto de ayuda en el ítem de creación artística: puede incluir actividades de transferencia, por ejemplo una exposición de fotos que forma parte de un Fondecyt.
+
+<!-- ::: {.callout-warning title="Por definir"}
+Las nuevas franjas de horas semanales de C01, C02 y C03.
+::: -->
+
+### Creación de programas inter o transdisciplinarios
+
+**Cambio.** En `tipo_actividad == 8` (Creación de curso o programa), agregar el checkbox `inter_trans` ("¿Es un programa inter o transdisciplinario?"), con `0 = No` y `1 = Sí`.
+
+### Participación editorial
+
+I26 (editor/a invitado/a) e I27 (integrante de comité editorial) se confirman como ítems. **Cambio:** revisar sus franjas de horas para que dependan de `indexacion` de la revista. 

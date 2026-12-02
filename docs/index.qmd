@@ -1,0 +1,719 @@
+---
+title: "Libro de Códigos -- SIDRA"
+format:
+  html:
+    lightbox: true
+    mermaid-format: png
+---
+
+## Cómputo general
+
+Todo registro sigue el mismo recorrido, cualquiera sea su sección. Las secciones de Docencia, Investigación, Compromiso de Postulación y Publicaciones tienen además un árbol que deriva el ítem; en las demás, el ítem se elige en el campo `item`.
+
+```{mermaid}
+flowchart TD
+    A([Registro del académico]) --> B["Ítem SIDRA<br/>elegido en item o derivado del árbol"]
+    B --> C{"¿Remunerado aparte,<br/>sin autorización o D20?"}
+    C -- Sí --> Z["0 h<br/>fuera de la jornada"]
+    C -- No --> D["Horas dentro de la banda<br/>del ítem según carrera"]
+    D --> E{Tipo de ítem}
+    E -- Permanente --> F1["h/sem × 1"]
+    E -- Semestral --> F2["h/sem × 0,5"]
+    E -- Puntual --> F3["h totales ÷ 48"]
+    F1 & F2 & F3 --> G["Tope acumulado del ítem<br/>el exceso pondera 0"]
+    G --> H["Tope de la dimensión<br/>el exceso pondera 0"]
+    H --> I{"Suma igual a la jornada<br/>y mínimos por jerarquía"}
+    B -. ítems de docencia .-> J["Acciones AUCAI"]
+
+    classDef cero fill:#e6e6f2,stroke:#5a5a8a,color:#262640
+    classDef aucai fill:#fbe7c6,stroke:#a86b12,color:#3d2706
+    class Z cero
+    class J aucai
+```
+
+**Topes de dimensión.** Investigación: 30–50 % de la jornada en la carrera Ordinaria y hasta 30 % en la Docente. Extensión: hasta 20 %. Gestión: hasta 25 % para Asistentes; los Instructores no tienen gestión.
+
+**Acciones AUCAI.** Solo con nombramiento de 22 h o más. Se exigen 4 acciones en la carrera Ordinaria (2 como responsable) y 6 en la Docente (3 como responsable). D20 y los cursos remunerados aparte no cuentan.
+
+| Ítem | Acciones por registro | Condición |
+|----|----|----|
+| D01, D23, D05 | 1 | Curso de pregrado como responsable |
+| D02 | 1 | Curso de posgrado dentro de la jornada |
+| D03 | 0,5 | Más de 40 % de participación |
+| D07 | 0,5 | 3 o más estudiantes |
+| D09 | 0,125 | Por supervisión |
+| D26 | 0,125 | Por ITEP; a validar con la Comisión Local AUCAI |
+
+## Docencia
+
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| CÓDIGO                  | NOMBRE CAMPO                                                                                                             | TIPO DE VALOR                                                          |
++=========================+==========================================================================================================================+========================================================================+
+| `tipo_actividad`        | Tipo de actividad                                                                                                        | 1.  Curso (D01, D02, D03, D23, D22, D25)                               |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 2.  Seminario o taller de título (D07)                                 |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 3.  Guía de memoria o tesis (D10, D11, D12)                            |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 4.  Supervisión de práctica profesional o clínica (D09)                |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 5.  Tutoría o mentoría estudiantil (D16)                               |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 6.  Informante o comisión de examen (D14, D15)                         |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 7.  Material de apoyo a la docencia (D18)                              |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 8.  Creación de curso o programa, o innovación docente (D19)           |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 9.  Acompañamiento ITEP (D26)                                          |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 10. Cotutela o codirección de tesis con universidad extranjera (N03)   |
+|                         |                                                                                                                          |                                                                        |
+|                         |                                                                                                                          | 11. Creación de programa de formación inter o transdisciplinario (T01) |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `cod_curso`             | Código Curso (U-Campus)                                                                                                  | string                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `seccion`               | Sección curso                                                                                                            | número                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `nombre`                | Nombre del curso, programa o actividad                                                                                   | string                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `periodo`               | Semestre                                                                                                                 | 0 = Semestre Anual; 1 = Primer Semestre; 2= Segundo Semestre           |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `nivel_area_academica`  | Nivel                                                                                                                    | 1.  Pregrado                                                           |
+|                         |                                                                                                                          | 2.  Magíster                                                           |
+|                         |                                                                                                                          | 3.  Doctorado                                                          |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `colegiado`             | Es colegiado (Si `tipo_actividad == 1`)                                                                                  | 0 = No; 1 = Sí                                                         |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `n_docentes`            | Cantidad de docentes en el curso (`colegiado == 1`)                                                                      | número                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `participacion_docente` | Tipo de Participación (Si `tipo_actividad == 1`)                                                                         | 1 = Responsable; 2 = Colaborador; 3 = Coordinador curso colegiado      |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `cantidad_alumnos`      | Cantidad de estudiantes (en guías, prácticas, tutorías y cotutelas: estudiantes a cargo)                                 | número                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `salidas_terreno`       | Curso con salidas a terreno en el programa (Si `tipo_actividad == 1`)                                                    | 0.  No                                                                 |
+|                         |                                                                                                                          | 1.  Sí                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `avm`                   | Asignatura con Aprendizaje Vinculado al Medio (Si `tipo_actividad == 1`)                                                 | 0.  No                                                                 |
+|                         |                                                                                                                          | 1.  Sí                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `fondos_programa`       | Pagado con fondos propios del programa (Si `tipo_actividad == 1` y `nivel_area_academica == 2|3`; si es Sí, `horas = 0`) | 0.  No                                                                 |
+|                         |                                                                                                                          | 1.  Sí                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `institucion`           | Universidad extranjera (Si `tipo_actividad == 10`)                                                                       | string                                                                 |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+| `horas`                 | Horas dedicadas (Si `tipo_actividad == 5|7|8|10|11` o `participacion_docente == 3`)                                      | Limitar a la franja del ítem                                           |
++-------------------------+--------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------+
+
+### Árbol de ítems: cursos
+
+```{mermaid}
+flowchart LR
+    A(["tipo_actividad = 1<br/>Curso"]) --> B{"fondos_programa = 1<br/>en posgrado"}
+    B -- Sí --> D20["D20 · Fuera de jornada<br/>0 h"]
+    B -- No --> C{colegiado}
+    C -- "1 Sí" --> D03["D03 · Colegiado<br/>9 h × participación"]
+    D03 --> K{"participacion_docente = 3"}
+    K -- Sí --> D25["D25 · Coordinación<br/>suma 0,5–1 h"]
+    C -- "0 No" --> P{participacion_docente}
+    P -- "2 Colaborador" --> X["Sin ítem<br/>revisar"]
+    P -- "1 Responsable" --> E{avm}
+    E -- "1 Sí" --> D05["D05 · Curso AVM<br/>9 h"]
+    E -- "0 No" --> F{nivel_area_academica}
+    F -- "2 Magíster, 3 Doctorado" --> D02["D02 · Posgrado<br/>9 h"]
+    F -- "1 Pregrado" --> G{"cantidad_alumnos<br/>menos de 20"}
+    G -- Sí --> D23["D23 · Pregrado pequeño<br/>6 h"]
+    G -- No --> D01["D01 · Pregrado<br/>horas_directas × 3"]
+    D01 & D02 & D03 --> M{"cantidad_alumnos<br/>más de 60"}
+    M -- Sí --> D22["D22 · Curso masivo<br/>suma 1 h"]
+    D01 & D02 & D03 & D23 --> T{"salidas_terreno = 1"}
+    T -- Sí --> D24["D24 · Salidas a terreno<br/>suma 1 h"]
+
+    classDef horas fill:#d8ecd5,stroke:#3d7a35,color:#1d3a19
+    classDef ajuste fill:#dbe9f6,stroke:#2f6497,color:#0f2a45
+    classDef cero fill:#e6e6f2,stroke:#5a5a8a,color:#262640
+    class D01,D02,D03,D05,D23 horas
+    class D22,D24,D25 ajuste
+    class D20,X cero
+```
+
+Verde: ítem base del curso. Azul: ajuste que se suma al ítem base. Lila: sin horas. Todos son semestrales (× 0,5).
+
+### Árbol de ítems: otras actividades de docencia
+
+```{mermaid}
+flowchart LR
+    A([tipo_actividad]) -- "2 Seminario" --> S{"cantidad_alumnos<br/>3 o más"}
+    S -- Sí --> D07["D07 · Seminario<br/>4,5 h"]
+    S -- No --> N3
+    A -- "3 Guía" --> N3{nivel_area_academica}
+    N3 -- "1 Pregrado" --> D10["D10 · 1 h por estudiante<br/>tope 6 h"]
+    N3 -- "2 Magíster" --> D11["D11 · 1 h por estudiante<br/>tope 6 h"]
+    N3 -- "3 Doctorado" --> D12["D12 · 1,5 h por estudiante<br/>tope 6 h"]
+    A -- "4 Práctica" --> D09["D09 · 1 h por estudiante"]
+    A -- "5 Tutoría" --> D16["D16 · 0,5–1 h<br/>solo Docente y Adjunta"]
+    A -- "6 Informante" --> N6{nivel_area_academica}
+    N6 -- "1 Pregrado" --> D14["D14 · 2 h tot. × cantidad"]
+    N6 -- "2, 3 Posgrado" --> D15["D15 · 4 h tot. × cantidad"]
+    A -- "7 Material" --> D18["D18 · 10–20 h tot. × cantidad"]
+    A -- "8 Creación o innovación" --> D19["D19 · 20–30 h tot. × cantidad"]
+    A -- "9 ITEP" --> D26["D26 · 1 h por curso<br/>tope 4 h"]
+    A -- "10 Cotutela" --> N03["N03 · 0,5–1 h"]
+    A -- "11 Programa ID/TD" --> T01["T01 · 10–20 h tot. × cantidad"]
+
+    classDef sem fill:#d8ecd5,stroke:#3d7a35,color:#1d3a19
+    classDef perm fill:#c9e0f0,stroke:#2f6497,color:#0f2a45
+    classDef punt fill:#fbe7c6,stroke:#a86b12,color:#3d2706
+    class D07,D09,D26 sem
+    class D10,D11,D12,D16,N03 perm
+    class D14,D15,D18,D19,T01 punt
+```
+
+Verde: semestral (× 0,5). Azul: permanente (× 1). Naranjo: puntual (h totales ÷ 48). Un seminario con menos de 3 estudiantes se registra como guía de cada tesista.
+
+## Investigación
+
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| CÓDIGO              | NOMBRE CAMPO                             | TIPO DE VALOR                                                                            |
++=====================+==========================================+==========================================================================================+
+| `codigo_proyecto`   | Código del Proyecto                      | string                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `titulo`            | Título del proyecto                      | string                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `fuente`            | Fuente de Financimiento                  | 1.  ANID                                                                                 |
+|                     |                                          | 2.  Universidad de Chile                                                                 |
+|                     |                                          | 3.  FACSO                                                                                |
+|                     |                                          | 4.  Otra nacional                                                                        |
+|                     |                                          | 5.  Otra internacional                                                                   |
+|                     |                                          | 6.  Sin Financamiento/Línea Propia                                                       |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `institucion`       | Otras institucioens (Si `fuente == 4|5)` | string                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `concurso`          | Concurso (nombre estandarizado)          | Núcleo o Programa reconocido por la Facultad                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Regular                                                                         |
+|                     |                                          |                                                                                          |
+|                     |                                          | FPCI (FACSO)                                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Iniciación                                                                      |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Postdoctorado                                                                   |
+|                     |                                          |                                                                                          |
+|                     |                                          | FONIS                                                                                    |
+|                     |                                          |                                                                                          |
+|                     |                                          | Núcleo Milenio                                                                           |
+|                     |                                          |                                                                                          |
+|                     |                                          | FIP (FACSO)                                                                              |
+|                     |                                          |                                                                                          |
+|                     |                                          | Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria (RNIT, U. de Chile)      |
+|                     |                                          |                                                                                          |
+|                     |                                          | FONDEF IDeA I+D                                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondo ICAI Desafíos País (U. de Chile)                                                   |
+|                     |                                          |                                                                                          |
+|                     |                                          | Desafíos Públicos (U. de Chile)                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | U-Inicia                                                                                 |
+|                     |                                          |                                                                                          |
+|                     |                                          | Dispositivos para el Quehacer Interdisciplinario y Transdisciplinario (DIT, U. de Chile) |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fomento a la Vinculación Internacional (ANID)                                            |
+|                     |                                          |                                                                                          |
+|                     |                                          | Instituto Milenio                                                                        |
+|                     |                                          |                                                                                          |
+|                     |                                          | Anillos de Investigación (ANID)                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | U-Apoya                                                                                  |
+|                     |                                          |                                                                                          |
+|                     |                                          | Otro (especificar)                                                                       |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `tipo_investigador` | Rol del Investigador/a                   | 1.  Investigador responsable                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | 2.  Coinvestigador                                                                       |
+|                     |                                          |                                                                                          |
+|                     |                                          | 3.  Director                                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | 4.  Director Alterno                                                                     |
+|                     |                                          |                                                                                          |
+|                     |                                          | 5.  Investigador Principal                                                               |
+|                     |                                          |                                                                                          |
+|                     |                                          | 6.  Investigador Asociado                                                                |
+|                     |                                          |                                                                                          |
+|                     |                                          | 7.  Patrocinante                                                                         |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `anio_concurso`     | Año del concurso                         | numero                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `foas`              | Tiene FOAS                               | 0.  No                                                                                   |
+|                     |                                          | 1.  Sí                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `estado`            | Estado del proyecto                      | 1.  Adjudicado                                                                           |
+|                     |                                          | 2.  En transferencia                                                                     |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `fecha_inicio`      | Fecha de Inicio del Proyecto             | MM-YYYY                                                                                  |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `fecha_termino`     | Fecha de termino del Proyecto            | MM-YYYY                                                                                  |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `horas`             | Horas dedicadas al proyecto              | Limitar a la franja del item según carrera                                               |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+
+#### Concursos por Fuente
+
++----------------------+-----------------------------------------------------------------------------+
+| Fuente               | Concurso                                                                    |
++======================+=============================================================================+
+| ANID                 | Fondecyt Regular                                                            |
+|                      |                                                                             |
+|                      | Fondecyt Iniciación                                                         |
+|                      |                                                                             |
+|                      | Fondecyt Postdoctorado                                                      |
+|                      |                                                                             |
+|                      | FONIS                                                                       |
+|                      |                                                                             |
+|                      | Núcleo Milenio                                                              |
+|                      |                                                                             |
+|                      | FONDEF IDeA I+D                                                             |
+|                      |                                                                             |
+|                      | Fomento a la Vinculación Internacional                                      |
+|                      |                                                                             |
+|                      | Instituto MIlenio                                                           |
+|                      |                                                                             |
+|                      | Anillos de Investigación                                                    |
+|                      |                                                                             |
+|                      | Otros ANID                                                                  |
++----------------------+-----------------------------------------------------------------------------+
+| Universidad de Chile | Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria (RNIT)      |
+|                      |                                                                             |
+|                      | Fondo ICAI Desafíos País                                                    |
+|                      |                                                                             |
+|                      | Desafíos Públicos                                                           |
+|                      |                                                                             |
+|                      | Dispositivos para el Quehacer Interdisciplinario y Transdisciplinario (DIT) |
+|                      |                                                                             |
+|                      | U-Apoya                                                                     |
+|                      |                                                                             |
+|                      | U-Inicia                                                                    |
++----------------------+-----------------------------------------------------------------------------+
+| FACSO                | Núcleo o Programa reconocido por la Facultad                                |
+|                      |                                                                             |
+|                      | FPCI                                                                        |
+|                      |                                                                             |
+|                      | FIP                                                                         |
++----------------------+-----------------------------------------------------------------------------+
+
+#### Proyectos Asociativos
+
+Estos concursos activan el campo FOAS. Pueden seleccionar roles como Director, Director Alterno, Investigador/a Principal e Investigador/a Asociado
+
+- Anillos de Investigación
+
+- Núcleo Milenio
+
+- Fondo ICAI Desafíos País
+
+- Centros de Investigación y Desarrollo de Interés Nacional
+
+- Instituto Milenio
+
+- Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria
+
+### Árbol de ítems
+
+```{mermaid}
+flowchart LR
+    A([Proyecto]) --> C0{"concurso = Núcleo<br/>reconocido por la Facultad"}
+    C0 -- Sí --> I06["I06 · Núcleo<br/>2–4 h"]
+    C0 -- No --> F0{fuente}
+    F0 -- "6 Sin financiamiento" --> I05["I05 · Línea propia<br/>2–6 h"]
+    F0 -- "1 a 5" --> B{estado}
+
+    B -- "2 En transferencia" --> T{"Externo, IR o Director,<br/>hasta 2 años del término"}
+    T -- Sí --> I16["I16 · Transferencia<br/>2–6 h"]
+    T -- No --> X["Sin ítem<br/>revisar"]
+
+    B -- "1 Adjudicado" --> G{fuente}
+    G -- "2 U. de Chile, 3 FACSO" --> RI{tipo_investigador}
+    RI -- "1 IR, 3 Director" --> I04["I04 · IR interno<br/>2–6 h"]
+    RI -- "2, 4, 5, 6, 7 Coinv., Alterno,<br/>Principal, Asociado, Patrocinante" --> I07["I07 · Coinv. interno<br/>1–4 h"]
+    G -- "1 ANID, 4, 5" --> RE{tipo_investigador}
+    RE -- "1 IR, 3 Director" --> I01["I01 · IR externo<br/>6–22 h · Docente 6–13,2"]
+    RE -- "4 Director Alterno" --> I02["I02 · Director alterno<br/>6–15 h · Docente 6–13,2"]
+    RE -- "2, 5, 6 Coinv., Principal, Asociado" --> I03["I03 · Coinv. externo<br/>4–12 h"]
+    RE -- "7 Patrocinante" --> I17["I17 · Patrocinio postdoc<br/>1–2 h"]
+
+    classDef perm fill:#c9e0f0,stroke:#2f6497,color:#0f2a45
+    classDef cero fill:#e6e6f2,stroke:#5a5a8a,color:#262640
+    class I01,I02,I03,I04,I05,I06,I07,I16,I17 perm
+    class X cero
+```
+
+Azul: permanente (× 1). Lila: combinación sin ítem, se revisa a mano. Las postulaciones a fondos se registran en Compromiso de Postulación.
+
+## Compromiso de Postulación
+
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| CÓDIGO              | CAMPO                                    | TIPO DE VALORES                                                                          |
++=====================+==========================================+==========================================================================================+
+| `titulo`            | Título tentativo del proyecto            | string                                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `fuente`            | Fuente de Financimiento                  | 1.  ANID                                                                                 |
+|                     |                                          | 2.  Universidad de Chile                                                                 |
+|                     |                                          | 3.  FACSO                                                                                |
+|                     |                                          | 4.  Otra nacional                                                                        |
+|                     |                                          | 5.  Otra internacional                                                                   |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `institucion`       | Otras institucioens (Si `fuente == 4|5)` | stringco                                                                                 |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `concurso`          | Concurso (nombre estandarizado)          | Núcleo o Programa reconocido por la Facultad                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Regular                                                                         |
+|                     |                                          |                                                                                          |
+|                     |                                          | FPCI (FACSO)                                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Iniciación                                                                      |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondecyt Postdoctorado                                                                   |
+|                     |                                          |                                                                                          |
+|                     |                                          | FONIS                                                                                    |
+|                     |                                          |                                                                                          |
+|                     |                                          | Núcleo Milenio                                                                           |
+|                     |                                          |                                                                                          |
+|                     |                                          | FIP (FACSO)                                                                              |
+|                     |                                          |                                                                                          |
+|                     |                                          | Redes, Núcleos e Iniciativas de Colaboración Transdisciplinaria (RNIT, U. de Chile)      |
+|                     |                                          |                                                                                          |
+|                     |                                          | FONDEF IDeA I+D                                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fondo ICAI Desafíos País (U. de Chile)                                                   |
+|                     |                                          |                                                                                          |
+|                     |                                          | Desafíos Públicos (U. de Chile)                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | U-Inicia                                                                                 |
+|                     |                                          |                                                                                          |
+|                     |                                          | Dispositivos para el Quehacer Interdisciplinario y Transdisciplinario (DIT, U. de Chile) |
+|                     |                                          |                                                                                          |
+|                     |                                          | Fomento a la Vinculación Internacional (ANID)                                            |
+|                     |                                          |                                                                                          |
+|                     |                                          | Instituto Milenio                                                                        |
+|                     |                                          |                                                                                          |
+|                     |                                          | Anillos de Investigación (ANID)                                                          |
+|                     |                                          |                                                                                          |
+|                     |                                          | U-Apoya                                                                                  |
+|                     |                                          |                                                                                          |
+|                     |                                          | Otro (especificar)                                                                       |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `tipo_investigador` | Rol del Investigador/a                   | 1.  Investigador responsable                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | 2.  Coinvestigador                                                                       |
+|                     |                                          |                                                                                          |
+|                     |                                          | 3.  Director                                                                             |
+|                     |                                          |                                                                                          |
+|                     |                                          | 4.  Director Alterno                                                                     |
+|                     |                                          |                                                                                          |
+|                     |                                          | 5.  Investigador Principal                                                               |
+|                     |                                          |                                                                                          |
+|                     |                                          | 6.  Investigador Asociado                                                                |
+|                     |                                          |                                                                                          |
+|                     |                                          | 7.  Patrocinante                                                                         |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+| `horas`             | Horas dedicadas a la postulación         | Limitar a la franja del ítem (h totales)                                                 |
++---------------------+------------------------------------------+------------------------------------------------------------------------------------------+
+
+### Árbol de ítems
+
+```{mermaid}
+flowchart LR
+    A([Compromiso de postulación]) --> F{fuente}
+    F -- "2 U. de Chile, 3 FACSO" --> I09["I09 · Postulación interna<br/>4–12 h tot."]
+    F -- "1 ANID, 4, 5" --> R{"tipo_investigador<br/>1 IR o 3 Director"}
+    R -- Sí --> I08["I08 · Postulación externa<br/>10–20 h tot."]
+    R -- No --> X["Sin ítem<br/>revisar"]
+
+    classDef punt fill:#fbe7c6,stroke:#a86b12,color:#3d2706
+    classDef cero fill:#e6e6f2,stroke:#5a5a8a,color:#262640
+    class I08,I09 punt
+    class X cero
+```
+
+Naranjo: puntual (h totales ÷ 48). Lila: combinación sin ítem, se revisa a mano.
+
+## Publicaciones
+
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| CÓDIGO           | CAMPO                                             | TIPO DE VALORES                                                        |
++==================+===================================================+========================================================================+
+| `tipo_documento` | Tipo de Publicación                               | 1.  Artículo                                                           |
+|                  |                                                   | 2.  Libro                                                              |
+|                  |                                                   | 3.  Capítulo de Libro                                                  |
+|                  |                                                   | 4.  Otra (informe técnico, policy brief, ponencia, traducciones, etc.) |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `estado_pub`     | Estado de la publicación                          | 0.  No enviado                                                         |
+|                  |                                                   | 1.  Enviado                                                            |
+|                  |                                                   | 2.  Aceptado                                                           |
+|                  |                                                   | 3.  Publicado                                                          |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `clave_pub`      | DOI o ISSN de la publicación                      | string                                                                 |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `titulo`         | Título de la publicación                          | string                                                                 |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `revista`        | Nombre de la Revista (Si `tipo_documento==1`)     | string                                                                 |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `indexacion`     | Indexación de la Revista (Si `tipo_documento==1`) | 1.  Wos                                                                |
+|                  |                                                   | 2.  Scopus                                                             |
+|                  |                                                   | 3.  Scielo                                                             |
+|                  |                                                   | 4.  Latindex/ERIH Plus                                                 |
+|                  |                                                   | 5.  Otra                                                               |
+|                  |                                                   | 6.  Ninguna                                                            |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `revision_pares` | Es revisado por pares (Si `tipo_documento==2|3`)  | 0.  No                                                                 |
+|                  |                                                   | 1.  Sí                                                                 |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+| `horas`          | Horas dedicadas al proyecto                       | Limitar a la franja del item según carrera                             |
++------------------+---------------------------------------------------+------------------------------------------------------------------------+
+
+### Árbol de ítems
+
+```{mermaid}
+flowchart LR
+    A([Publicación]) --> T{tipo_documento}
+    T -- "1 Artículo" --> IX{indexacion}
+    IX -- "1 a 4 WoS, Scopus,<br/>SciELO, Latindex/ERIH" --> I21["I21 · Publicación con pares<br/>10–20 h tot."]
+    IX -- "5 Otra, 6 Ninguna" --> I14["I14 · Otros productos<br/>8–12 h tot."]
+    T -- "2 Libro, 3 Capítulo" --> RP{revision_pares}
+    RP -- "1 Sí" --> I21
+    RP -- "0 No" --> I14
+    T -- "4 Otra" --> I14
+
+    classDef punt fill:#fbe7c6,stroke:#a86b12,color:#3d2706
+    class I21,I14 punt
+```
+
+Ambos ítems son puntuales (h totales ÷ 48). Cuentan en cualquier `estado_pub`, porque el registro es una proyección del año.
+
+## Creación Artística
+
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| CÓDIGO          | NOMBRE CAMPO                          | TIPO DE VALOR                                                 |
++=================+=======================================+===============================================================+
+| `item`          | Ítem SIDRA                            | C01 Proyecto de creación artística (con o sin financiamiento) |
+|                 |                                       |                                                               |
+|                 |                                       | C02 Obra o producto de creación                               |
+|                 |                                       |                                                               |
+|                 |                                       | C03 Conservación de patrimonio o colecciones                  |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| `titulo`        | Título del proyecto, obra o actividad | string                                                        |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| `fecha_inicio`  | Fecha de inicio                       | MM-YYYY                                                       |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| `fecha_termino` | Fecha de término                      | MM-YYYY                                                       |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+| `horas`         | Horas dedicadas                       | Limitar a la franja del ítem                                  |
++-----------------+---------------------------------------+---------------------------------------------------------------+
+
+## Otras actividades de investigación
+
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| CÓDIGO           | NOMBRE CAMPO                                         | TIPO DE VALOR                                                       |
++==================+======================================================+=====================================================================+
+| `item`           | Ítem SIDRA                                           | I26 Editor/a invitado/a, de sección o de acción en revista indexada |
+|                  |                                                      |                                                                     |
+|                  |                                                      | I27 Integrante de comité editorial de revista especializada         |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `revista`        | Nombre de la revista                                 | string                                                              |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `issn`           | ISSN de la revista                                   | string                                                              |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `indexacion`     | Indexación de la revista                             | 1.  Wos                                                             |
+|                  |                                                      | 2.  Scopus                                                          |
+|                  |                                                      | 3.  Scielo                                                          |
+|                  |                                                      | 4.  Latindex/ERIH Plus                                              |
+|                  |                                                      | 5.  Otra                                                            |
+|                  |                                                      | 6.  Ninguna                                                         |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `numero_editado` | Número, dossier o sección a cargo (Si `item == I26`) | string                                                              |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `fecha_inicio`   | Fecha de inicio                                      | MM-YYYY                                                             |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `fecha_termino`  | Fecha de término                                     | MM-YYYY                                                             |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+| `horas`          | Horas dedicadas                                      | Limitar a la franja del ítem (h totales en I26; h/sem en I27)       |
++------------------+------------------------------------------------------+---------------------------------------------------------------------+
+
+## Internacionalización
+
+## Extensión
+
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| CÓDIGO               | NOMBRE CAMPO                                       | TIPO DE VALOR                                                         |
++======================+====================================================+=======================================================================+
+| `id_actividad`       | Código de la actividad (Siembra)                   | número                                                                |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `nombre_actividad`   | Nombre de la actividad                             | string                                                                |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `id_rol`             | Rol en la actividad (catálogo Siembra)             | 1.  Responsable o Coordinador                                         |
+|                      |                                                    | 2.  Responsable Secundario o Colaborador                              |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `item`               | Ítem SIDRA                                         | X01 Responsable o coordinador/a de proyecto o programa                |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X02 Responsable secundario/a o colaborador/a de proyecto o programa   |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X03 Docencia en curso, taller, seminario o diploma de extensión       |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X04 Expositor/a, guía o mediador/a en actividad abierta               |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X05 Responsable o coordinador/a de actividad abierta                  |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X07 Informe técnico o evaluación de proyecto para entidad externa     |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X08 Comité de expertos, directiva o consejo de entidad externa        |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X09 Coordinador/a o contraparte de convenio o proyecto territorial    |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X10 Divulgación escrita                                               |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X11 Entrevista en medios                                              |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X12 Publicación de extensión                                          |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X13 Miembro o socio/a de sociedad científica, profesional o artística |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X15 Producción en medios o audiovisual                                |
+|                      |                                                    |                                                                       |
+|                      |                                                    | X16 Iniciativa territorial o comunitaria sostenida, sin convenio      |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `fecha_inicio`       | Fecha de inicio de la actividad                    | MM-YYYY                                                               |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `fecha_termino`      | Fecha de término de la actividad                   | MM-YYYY                                                               |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `nombre_institucion` | Institución Contraparte (Si `item == X07|X08|X09`) | string                                                                |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `codigo_convenio`    | Código del convenio (Si `item == X09`)             | string (vacío = sin convenio)                                         |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `n_integrantes`      | Cantidad de participantes (Si `item == X16`)       | número                                                                |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `remunerada`         | Recibe pago aparte (si es Sí, `horas = 0`)         | 0.  No                                                                |
+|                      |                                                    | 1.  Sí                                                                |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+| `horas`              | Horas dedicadas a la actividad                     | Limitar a la franja del ítem (h/sem o h totales, según ítem)          |
++----------------------+----------------------------------------------------+-----------------------------------------------------------------------+
+
+## Gestión
+
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| CÓDIGO          | NOMBRE CAMPO                                                                                  | TIPO DE VALOR                                                                                 |
++=================+===============================================================================================+===============================================================================================+
+| `item`          | Cargo o función (ítem SIDRA)                                                                  | G01 Decanato, Vicedecanato o Dirección Económica                                              |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G02 Dirección Académica o Dirección de Escuela                                                |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G03 Equipo directivo de Facultad                                                              |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G04 Dirección de Departamento                                                                 |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G05 Jefatura de Carrera                                                                       |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G06 Coordinación de área de posgrado del departamento                                         |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G07 Coordinación de programa de doctorado                                                     |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G08 Coordinación de programa de magíster                                                      |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G09 Subdirección de Departamento                                                              |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G10 Dirección de Centro de la Facultad                                                        |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G11 Dirección de Cátedra UNESCO                                                               |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G12 Presidencia de Comisión Local de Evaluación, Comité de Ética o Comisión de Autoevaluación |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G13 Dirección o edición jefe de revista indexada                                              |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G14 Coordinación de revalidación de títulos                                                   |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G15 Coordinación de investigación, extensión o relaciones internacionales del departamento    |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G16 Coordinación de área o mención, o de prácticas (Educación)                                |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G18 Coordinación de prácticas (otras carreras)                                                |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G17 Coordinación de diplomado o postítulo activo                                              |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G31 Desarrollo de proyecto nuevo de postítulo o de extensión                                  |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G20 Dirección de revista no indexada                                                          |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G21 Integrante de comité de docencia (pregrado)                                               |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G22 Integrante de comité académico de posgrado                                                |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G23 Consejero/a de Departamento                                                               |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G24 Representante académico/a en Consejo de Facultad                                          |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G38 Representante académico/a en Consejo de Escuela                                           |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G25 Integrante de Comisión Local de Evaluación, Comité de Ética o Comisión de Autoevaluación  |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G39 Integrante de comisión de acreditación o rediseño curricular                              |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G40 Integrante de comisión ad hoc con acto administrativo                                     |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G34 Integrante de grupo de estudio o comisión evaluadora (ANID, CNA u otro organismo público) |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G36 Evaluación de manuscritos o de proyectos concursables                                     |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G35 Participación en redes académicas nacionales o internacionales                            |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G26 Representación de la Facultad en instancias centrales de la Universidad                   |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G27 Integrante de comisión de concurso                                                        |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G32 Integrante de Junta Electoral Local                                                       |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G28 Integrante de comité de plan especial de titulación                                       |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G29 Mentoría de académicos/as                                                                 |
+|                 |                                                                                               |                                                                                               |
+|                 |                                                                                               | G30 Otras funciones de gestión departamental                                                  |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `nombre`        | Nombre del programa, revista, comisión o instancia                                            | string                                                                                        |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `fecha_inicio`  | Fecha de inicio del cargo o proceso                                                           | MM-YYYY                                                                                       |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `fecha_termino` | Fecha de término del cargo o proceso                                                          | MM-YYYY                                                                                       |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `cantidad`      | Cantidad de concursos, procesos, evaluaciones o mentoreados/as (Si `item == G27|G29|G32|G36`) | número                                                                                        |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `n_programas`   | Cantidad de programas departamento (Si `item==G06`)                                           | número                                                                                        |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `remunerada`    | Recibe asignación pagada aparte (si es Sí, `horas = 0`)                                       | 0.  No                                                                                        |
+|                 |                                                                                               | 1.  Sí                                                                                        |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+| `horas`         | Horas dedicadas al cargo o función                                                            | Limitar a la franja del ítem (h/sem o h totales, según ítem)                                  |
++-----------------+-----------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------+
+
+## Perfeccionamiento
+
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| CÓDIGO            | NOMBRE CAMPO                                                      | TIPO DE VALOR                                                  |
++===================+===================================================================+================================================================+
+| `item`            | Ítem SIDRA                                                        | P01 Programa conducente a grado o especialización (autorizado) |
+|                   |                                                                   |                                                                |
+|                   |                                                                   | P02 Curso de formación docente o de actualización              |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `nombre_programa` | Nombre del programa o curso                                       | string                                                         |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `institucion`     | Institución que lo imparte                                        | string                                                         |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `nivel`           | Nivel del programa (Si `item == P01`)                             | 1.  Magíster                                                   |
+|                   |                                                                   | 2.  Doctorado                                                  |
+|                   |                                                                   | 3.  Especialización                                            |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `autorizado`      | Cuenta con autorización (Si `item == P01`; si es No, `horas = 0`) | 0.  No                                                         |
+|                   |                                                                   | 1.  Sí                                                         |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `fecha_inicio`    | Fecha de inicio                                                   | MM-YYYY                                                        |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `fecha_termino`   | Fecha de término                                                  | MM-YYYY                                                        |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
+| `horas`           | Horas dedicadas (en P01, las horas autorizadas)                   | Limitar a la franja del ítem (h/sem en P01; h totales en P02)  |
++-------------------+-------------------------------------------------------------------+----------------------------------------------------------------+
