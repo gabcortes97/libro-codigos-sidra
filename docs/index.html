@@ -773,9 +773,6 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 </section>
-<section id="internacionalización" class="level2">
-<h2 class="anchored" data-anchor-id="internacionalización">Internacionalización</h2>
-</section>
 <section id="extensión" class="level2">
 <h2 class="anchored" data-anchor-id="extensión">Extensión</h2>
 <table class="caption-top table">
@@ -1030,6 +1027,84 @@ ul.task-list li input[type="checkbox"] {
 <td><code>horas</code></td>
 <td>Horas dedicadas (en P01, las horas autorizadas)</td>
 <td>Limitar a la franja del ítem (h/sem en P01; h totales en P02)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="internacionalización" class="level2">
+<h2 class="anchored" data-anchor-id="internacionalización">Internacionalización</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 43%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>CÓDIGO</th>
+<th>NOMBRE CAMPO</th>
+<th>TIPO DE VALOR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>item</code></td>
+<td>Ítem SIDRA</td>
+<td><p>N01 Estancia de investigación o docencia en el extranjero</p>
+<p>N04 Participación en congreso o seminario internacional</p></td>
+</tr>
+<tr class="even">
+<td><code>pais</code></td>
+<td>País de la estancia o del congreso</td>
+<td>string</td>
+</tr>
+<tr class="odd">
+<td><code>idioma</code></td>
+<td>Idioma de la estancia (Si <code>item == N01</code>)</td>
+<td>string</td>
+</tr>
+<tr class="even">
+<td><code>duracion_meses</code></td>
+<td>Duración de la estancia en meses (Si <code>item == N01</code>)</td>
+<td>número</td>
+</tr>
+<tr class="odd">
+<td><code>institucion</code></td>
+<td>Institución donde investiga o hace docencia (Si <code>item == N01</code>)</td>
+<td>string</td>
+</tr>
+<tr class="even">
+<td><code>titulo_congreso</code></td>
+<td>Título del congreso o seminario (Si <code>item == N04</code>)</td>
+<td>string</td>
+</tr>
+<tr class="odd">
+<td><code>tipo_participacion</code></td>
+<td>Tipo de participación (Si <code>item == N04</code>)</td>
+<td><ol type="1">
+<li>Comunicación</li>
+<li>Póster</li>
+<li>Propuesta de panel</li>
+<li>Taller</li>
+</ol></td>
+</tr>
+<tr class="even">
+<td><code>titulo_ponencia</code></td>
+<td>Título de la ponencia o comunicación (Si <code>item == N04</code>)</td>
+<td>string</td>
+</tr>
+<tr class="odd">
+<td><code>fecha</code></td>
+<td>Fecha del congreso o seminario (Si <code>item == N04</code>)</td>
+<td>MM-YYYY</td>
+</tr>
+<tr class="even">
+<td><code>formato</code></td>
+<td>Formato de participación (Si <code>item == N04</code>)</td>
+<td><ol type="1">
+<li>Online</li>
+<li>Presencial</li>
+</ol></td>
 </tr>
 </tbody>
 </table>
